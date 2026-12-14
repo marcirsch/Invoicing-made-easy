@@ -6,7 +6,7 @@ This document tracks review-build evidence for Phase 4. A blank or `Not run` ent
 
 - Product name: `Local Invoicing`
 - Bundle identifier: `ch.localinvoicing.app`
-- Application version: `0.1.0` (from `package.json`)
+- Current package version: `1.0.2` (from `package.json`). Validation evidence below is dated and may refer to earlier versions.
 - Build toolchain: Electron `44.9.3`; Electron Forge CLI and makers `8.0.1`
 - Targets: native host architecture on macOS and Windows
 - macOS artifacts: DMG and ZIP
