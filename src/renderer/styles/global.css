@@ -272,6 +272,32 @@ main:has(.invoice-workspace:not(.print-only)) {
 .issue-summary li + li {
   margin-top: 0.2rem;
 }
+.issue-error-details {
+  margin: 0.5rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.issue-error-details summary {
+  cursor: pointer;
+  color: var(--text);
+}
+.issue-error-details dl {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.5rem 0 0;
+}
+.issue-error-details dl > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) 1fr;
+  gap: 0.75rem;
+}
+.issue-error-details dt {
+  font-weight: 600;
+}
+.issue-error-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
 .invoice-number-proposal {
   display: flex;
   align-items: baseline;

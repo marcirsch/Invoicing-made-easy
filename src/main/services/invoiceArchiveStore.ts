@@ -10,6 +10,7 @@ import {
   issuedInvoiceSchema,
   persistedInvoiceArchiveSchema,
 } from '../../shared/validation/issuedInvoiceValidation';
+import { syncTemporaryFile } from './syncTemporaryFile';
 
 const issueJournalSchema = z.object({
   version: z.literal(1),
@@ -186,9 +187,7 @@ export class InvoiceArchiveStore {
       const temporaryPdf = path.join(pdfDirectory, `.${record.id}.tmp`);
       try {
         await fs.writeFile(temporaryPdf, pdfBytes, { flag: 'wx' });
-        const handle = await fs.open(temporaryPdf, 'r');
-        await handle.sync();
-        await handle.close();
+        await syncTemporaryFile(temporaryPdf);
         await fs.writeFile(
           this.journalPath,
           JSON.stringify({
@@ -279,9 +278,7 @@ export class InvoiceArchiveStore {
           throw error;
         });
       await fs.writeFile(temporaryPdf, pdfBytes, { flag: 'wx' });
-      const handle = await fs.open(temporaryPdf, 'r');
-      await handle.sync();
-      await handle.close();
+      await syncTemporaryFile(temporaryPdf);
       const journalTempPath = `${this.pdfRepairJournalPath}.tmp`;
       await fs.writeFile(
         journalTempPath,

@@ -50,6 +50,12 @@ function safeFailure(error: unknown, fallback: string, channel: string) {
           errorCode === 'ENOSPC' || errorCode === 'EDQUOT'
             ? 'Could not save the invoice because the archive folder has no available storage.'
             : 'Could not save the invoice in the selected archive folder. Check that the folder still exists and that you can edit it.',
+        details: {
+          code: errorCode,
+          syscall: (error as NodeJS.ErrnoException).syscall,
+          path: (error as NodeJS.ErrnoException).path,
+          message: error.message,
+        },
       },
     };
   if (error instanceof InvoiceIssueError)

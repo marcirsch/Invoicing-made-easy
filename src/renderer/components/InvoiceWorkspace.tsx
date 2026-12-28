@@ -38,6 +38,7 @@ import {
 } from '../../shared/invoice/issueValidation';
 import { createInvoiceNumberProposal } from '../../shared/invoice/numbering';
 import type { Settings } from '../../shared/domain/settings';
+import type { StructuredError } from '../../shared/ipc/contracts';
 
 function ServiceCardIcon({
   name,
@@ -92,6 +93,7 @@ interface InvoiceWorkspaceProps {
   onOpenIssuedInvoice?: () => void;
   issuing?: boolean;
   issueMessage?: string | null;
+  issueErrorDetails?: StructuredError['details'] | null;
   issueIssues?: IssueIssue[];
   onOpenSettings?: () => void;
 }
@@ -121,6 +123,7 @@ function InvoiceWorkspaceContent({
   onOpenIssuedInvoice,
   issuing = false,
   issueMessage,
+  issueErrorDetails,
   issueIssues = [],
   onOpenSettings,
 }: Omit<InvoiceWorkspaceProps, 'draft'> & {
@@ -452,6 +455,35 @@ function InvoiceWorkspaceContent({
       <section className="panel invoice-editor">
         <h2>Invoice draft</h2>
         {issueMessage && <p role="status">{issueMessage}</p>}
+        {issueErrorDetails && (
+          <details className="issue-error-details">
+            <summary>Technical details</summary>
+            <dl>
+              {issueErrorDetails.code && (
+                <div>
+                  <dt>Error code</dt>
+                  <dd>{issueErrorDetails.code}</dd>
+                </div>
+              )}
+              {issueErrorDetails.syscall && (
+                <div>
+                  <dt>Operation</dt>
+                  <dd>{issueErrorDetails.syscall}</dd>
+                </div>
+              )}
+              {issueErrorDetails.path && (
+                <div>
+                  <dt>Path</dt>
+                  <dd>{issueErrorDetails.path}</dd>
+                </div>
+              )}
+              <div>
+                <dt>System message</dt>
+                <dd>{issueErrorDetails.message}</dd>
+              </div>
+            </dl>
+          </details>
+        )}
         {summaryIssues.length > 0 && (
           <div className="issue-summary" role="alert">
             <strong>

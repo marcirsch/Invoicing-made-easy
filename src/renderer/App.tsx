@@ -13,6 +13,7 @@ import type { IssuedInvoice } from '../shared/domain/issuedInvoice';
 import { issuedInvoiceSchema } from '../shared/validation/issuedInvoiceValidation';
 import { InvoiceArchive } from './components/InvoiceArchive';
 import type { IssueIssue } from '../shared/invoice/issueValidation';
+import type { StructuredError } from '../shared/ipc/contracts';
 
 type Page = 'customers' | 'settings' | 'invoice' | 'archive';
 export default function App(): JSX.Element {
@@ -131,6 +132,9 @@ function MainApp(): JSX.Element {
   );
   const [issuing, setIssuing] = useState(false);
   const [issueMessage, setIssueMessage] = useState<string | null>(null);
+  const [issueErrorDetails, setIssueErrorDetails] = useState<
+    StructuredError['details'] | null
+  >(null);
   const [serverIssues, setServerIssues] = useState<IssueIssue[]>([]);
   const [recentlyIssuedInvoiceId, setRecentlyIssuedInvoiceId] = useState<
     string | null
@@ -278,6 +282,7 @@ function MainApp(): JSX.Element {
     setIssuing(true);
     setServerIssues([]);
     setIssueMessage('Validating and creating the invoice…');
+    setIssueErrorDetails(null);
     transactionId.current ??= crypto.randomUUID();
     let result = await window.invoicing.issueInvoice({
       draft: invoice.draft,
@@ -287,6 +292,7 @@ function MainApp(): JSX.Element {
     setIssuing(false);
     if (!result.ok) {
       setIssueMessage(result.error.message);
+      setIssueErrorDetails(result.error.details ?? null);
       setServerIssues(result.error.issues ?? []);
       return;
     }
@@ -300,6 +306,7 @@ function MainApp(): JSX.Element {
     }
     transactionId.current = null;
     setIssueMessage(`Invoice ${result.value.invoiceNumber} was issued.`);
+    setIssueErrorDetails(null);
     setRecentlyIssuedInvoiceId(result.value.id);
     if (openInvoiceTimer.current !== null)
       window.clearTimeout(openInvoiceTimer.current);
@@ -313,7 +320,10 @@ function MainApp(): JSX.Element {
     const result = await window.invoicing.openInvoicePdf(
       recentlyIssuedInvoiceId,
     );
-    if (!result.ok) setIssueMessage(result.error.message);
+    if (!result.ok) {
+      setIssueMessage(result.error.message);
+      setIssueErrorDetails(result.error.details ?? null);
+    }
   }
   async function loadArchivedInvoice(id: string) {
     if (
@@ -326,6 +336,7 @@ function MainApp(): JSX.Element {
     const result = await window.invoicing.readInvoice(id);
     if (!result.ok) {
       setIssueMessage(result.error.message);
+      setIssueErrorDetails(result.error.details ?? null);
       return;
     }
     const record = result.value;
@@ -351,6 +362,7 @@ function MainApp(): JSX.Element {
     });
     setPage('invoice');
     setIssueMessage(`Editing archived invoice ${record.invoiceNumber}.`);
+    setIssueErrorDetails(null);
   }
 
   return (
@@ -410,6 +422,7 @@ function MainApp(): JSX.Element {
           onOpenIssuedInvoice={() => void openRecentlyIssuedInvoice()}
           issuing={issuing}
           issueMessage={issueMessage}
+          issueErrorDetails={issueErrorDetails}
           issueIssues={serverIssues}
           onOpenSettings={() => setPage('settings')}
         />
